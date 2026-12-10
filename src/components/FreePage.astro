@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import freePage from '../assets/pages/p-free.jpg';
+import { site } from '../data/site';
+---
+<section id="free" class="free">
+  <div class="wrap pad">
+    <div class="box">
+      <div class="copy">
+        <h2>Try a page tonight.</h2>
+        <p>We’ll email you a page from the books. Print it, grab the crayons, and see how your little one likes it.</p>
+        <form method="post" action={site.formAction || undefined} data-ready={site.formAction ? 'yes' : 'no'}>
+          <label for="email">Your email</label>
+          <div class="row">
+            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Send me the page</button>
+          </div>
+          <p class="note" aria-live="polite">Just the page and news about new books. Unsubscribe anytime.</p>
+        </form>
+      </div>
+      <div class="paper">
+        <Image src={freePage} alt="The free coloring page: a dance break" widths={[270, 540]} sizes="270px" />
+        <p class="hand">free printable ♡</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Mientras no haya proveedor configurado (site.formAction), no se pierde el correo: avisa amablemente.
+  const form = document.querySelector<HTMLFormElement>('#free form');
+  form?.addEventListener('submit', (e) => {
+    if (form.dataset.ready === 'yes') return;
+    e.preventDefault();
+    const note = form.querySelector('.note');
+    if (note) note.textContent = 'Almost ready! The free page is coming very soon. 💛';
+  });
+</script>
+
+<style>
+  .free { background: var(--sky); }
+  .pad { padding-block: 120px 104px; }
+  .box { position: relative; background: var(--sunshine); border: var(--line); border-radius: 32px; box-shadow: 8px 8px 0 var(--night); padding: 56px 380px 56px 56px; min-height: 260px; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 3.6vw, 46px); line-height: 1.06; }
+  .copy > p { margin: 14px 0 26px; font-size: 19px; line-height: 1.55; max-width: 520px; }
+  form { display: flex; flex-direction: column; gap: 10px; }
+  label { font-size: 16px; font-weight: 700; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  input { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 18px; padding: 15px 20px; border: var(--line); border-radius: 999px; background: #fff; color: var(--night); }
+  button { font: inherit; font-size: 18px; font-weight: 700; padding: 15px 26px; border: var(--line); border-radius: 999px; background: var(--night); color: var(--cream); cursor: pointer; }
+  button:hover { background: var(--blue); }
+  .note { margin: 0; font-size: 14px; }
+  .paper { position: absolute; right: 56px; top: -48px; width: 270px; background: #fff; border: var(--line); border-radius: 6px; padding: 10px; transform: rotate(6deg); box-shadow: 0 18px 30px rgba(24,38,74,.18); }
+  .paper :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .paper p { margin: 8px 0 2px; text-align: center; font-size: 24px; }
+  @media (max-width: 900px) {
+    .box { padding: 40px 28px; }
+    .paper { position: static; width: 200px; margin: -100px auto 28px; transform: rotate(4deg); }
+    .box { display: flex; flex-direction: column-reverse; }
+    .pad { padding-block: 120px 80px; }
+  }
+</style>

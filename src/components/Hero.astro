@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import Morning from './scenes/Morning.astro';
+import Day from './scenes/Day.astro';
+import Golden from './scenes/Golden.astro';
+import Night from './scenes/Night.astro';
+import walking from '../assets/family/walking.png';
+import coloring from '../assets/family/coloring.png';
+import sunset from '../assets/family/sunset.png';
+// El hero cambia según la hora del visitante (como los fondos dinámicos de Apple):
+// 6–10 mañana · 10–17 día · 17–20 atardecer · 20–6 noche.
+// Para probar una escena: agrega ?scene=morning|day|golden|night a la URL.
+---
+<header class="hero" id="top" data-scene="day">
+  <Morning /><Day /><Golden /><Night />
+
+  <Image src={walking} alt="Illustration: a mom, dad and their daughter walking hand in hand toward the blanket, seen from behind" class="family family--morning" widths={[320, 500, 1000]} sizes="(max-width: 700px) 70vw, 500px" />
+  <Image src={coloring} alt="Illustration: a mom, dad and their daughter sitting on the blanket with crayons, seen from behind" class="family family--day" widths={[320, 520, 1040]} sizes="(max-width: 700px) 80vw, 520px" loading="eager" />
+  <Image src={sunset} alt="Illustration: a mom with her arm around her daughter, next to dad, watching the sunset, seen from behind" class="family family--golden" widths={[320, 470, 940]} sizes="(max-width: 700px) 75vw, 470px" />
+
+  <nav aria-label="Main" class="nav">
+    <div class="nav__side"><a href="#books">Books</a><a href="#inside">Inside a page</a></div>
+    <a href="#top" class="logo">Juliú</a>
+    <div class="nav__side"><a href="#story">Our story</a><a href="#free">Free page</a></div>
+  </nav>
+
+  <div class="copy">
+    <h1>Small moments.<br />Big memories.</h1>
+    <p class="sub">Coloring books for ages 2–5, made to share with Mom &amp; Dad.</p>
+    <div class="ctas">
+      <a href="#books" class="cta">See the books</a>
+      <a href="#free" class="link">Get a free page →</a>
+    </div>
+  </div>
+
+  <p class="note hand" aria-hidden="true">
+    <span data-note="morning">here we go! ♡</span>
+    <span data-note="day">our Saturday spot ♡</span>
+    <span data-note="golden">best part of the day ♡</span>
+    <span data-note="night">asleep at home by now ♡</span>
+  </p>
+  <svg class="arrow" aria-hidden="true" width="90" height="60" viewBox="0 0 90 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8c20 2 52 8 70 40"></path><path d="M62 44l12 6 2-13"></path></svg>
+</header>
+
+<script is:inline>
+  (function () {
+    var hero = document.getElementById('top');
+    function sceneFor(h) {
+      if (h >= 6 && h < 10) return 'morning';
+      if (h >= 10 && h < 17) return 'day';
+      if (h >= 17 && h < 20) return 'golden';
+      return 'night';
+    }
+    var forced = new URLSearchParams(location.search).get('scene');
+    function update() { hero.dataset.scene = forced || sceneFor(new Date().getHours()); }
+    update();
+    if (!forced) setInterval(update, 60000);
+  })();
+</script>
+
+<style>
+  .hero {
+    --ink: var(--night); --bg: #ACF0F5; --btn: var(--night); --btn-ink: var(--cream);
+    position: relative; height: 880px; overflow: hidden; background: var(--bg); color: var(--ink);
+    transition: background 1.2s ease, color 1.2s ease;
+  }
+  .hero[data-scene='morning'] { --bg: #C8B5FF; }
+  .hero[data-scene='golden'] { --bg: #FF9F80; }
+  .hero[data-scene='night'] { --bg: #121D3D; --ink: var(--cream); --btn: var(--sunshine); --btn-ink: var(--night); }
+
+  .hero :global(.scene) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+  .family { position: absolute; left: 50%; height: auto; opacity: 0; transition: opacity 1.2s ease; }
+  .family--morning { width: 500px; bottom: 2px; transform: translateX(-112%); }
+  .family--day { width: 520px; bottom: -6px; transform: translateX(-50%); }
+  .family--golden { width: 470px; bottom: 4px; transform: translateX(-50%); }
+  .note span { display: none; }
+
+  .hero[data-scene='morning'] :global(.scene--morning),
+  .hero[data-scene='day'] :global(.scene--day),
+  .hero[data-scene='golden'] :global(.scene--golden),
+  .hero[data-scene='night'] :global(.scene--night),
+  .hero[data-scene='morning'] .family--morning,
+  .hero[data-scene='day'] .family--day,
+  .hero[data-scene='golden'] .family--golden { opacity: 1; }
+  .hero[data-scene='morning'] [data-note='morning'],
+  .hero[data-scene='day'] [data-note='day'],
+  .hero[data-scene='golden'] [data-note='golden'],
+  .hero[data-scene='night'] [data-note='night'] { display: inline; }
+
+  .nav { position: relative; max-width: 1280px; margin: 0 auto; padding: 30px 48px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .nav__side { display: flex; gap: 32px; }
+  .nav a { color: var(--ink); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .logo { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: 0; text-transform: none; }
+
+  .copy { position: relative; max-width: 1280px; margin: 0 auto; padding: 120px 48px 0; text-align: center; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(52px, 6.4vw, 92px); line-height: .98; letter-spacing: -.01em; }
+  .sub { margin: 18px auto 0; font-size: 21px; line-height: 1.45; font-weight: 500; }
+  .ctas { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; }
+  .cta { background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 700; font-size: 18px; padding: 16px 28px; border-radius: 999px; transition: background 1.2s ease, color 1.2s ease; }
+  .cta:hover { color: var(--btn-ink); filter: brightness(1.15); }
+  .link { color: var(--ink); font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; text-underline-offset: 6px; }
+  .link:hover { color: var(--ink); }
+
+  .note { position: absolute; left: 50%; bottom: 360px; margin: 0 0 0 250px; font-size: 30px; transform: rotate(-4deg); }
+  .arrow { position: absolute; left: 50%; bottom: 296px; margin-left: 230px; transform: scaleX(-1) rotate(10deg); color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .nav__side:first-child { display: none; }
+    .note, .arrow { display: none; }
+  }
+  @media (max-width: 640px) {
+    .hero { height: 760px; }
+    .nav { padding: 22px 20px 0; }
+    .nav__side { gap: 18px; font-size: 12px; }
+    .copy { padding: 56px 20px 0; }
+    h1 { font-size: 44px; }
+    .sub { font-size: 18px; }
+    .family--morning { width: 300px; transform: translateX(-60%); }
+    .family--day { width: 340px; }
+    .family--golden { width: 320px; }
+  }
+</style>

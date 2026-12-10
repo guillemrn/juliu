@@ -1,0 +1,6 @@
+---
+interface Props { value: number; size?: number }
+const { value, size = 20 } = Astro.props;
+---
+<span class="stars" style={`font-size:${size}px`} role="img" aria-label={`${value} out of 5 stars`}>{'★'.repeat(value)}{'☆'.repeat(5 - value)}</span>
+<style>.stars { color: var(--gold); letter-spacing: .1em; line-height: 1; }</style>

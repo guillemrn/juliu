@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import ogImage from '../assets/og.jpg';
+import { getImage } from 'astro:assets';
+
+interface Props { title?: string; description?: string }
+const { title = `${site.name} · ${site.tagline.replace('.', '')}`, description = site.description } = Astro.props;
+const og = await getImage({ src: ogImage, width: 1200, format: 'jpg' });
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#FC644E" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(og.src, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
