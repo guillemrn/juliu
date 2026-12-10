@@ -4,6 +4,7 @@ import Morning from './scenes/Morning.astro';
 import Day from './scenes/Day.astro';
 import Golden from './scenes/Golden.astro';
 import Night from './scenes/Night.astro';
+import Icon from './Icon.astro';
 import walking from '../assets/family/walking.png';
 import coloring from '../assets/family/coloring.png';
 import sunset from '../assets/family/sunset.png';
@@ -14,9 +15,9 @@ import sunset from '../assets/family/sunset.png';
 <header class="hero" id="top" data-scene="day">
   <Morning /><Day /><Golden /><Night />
 
-  <Image src={walking} alt="Illustration: a mom, dad and their daughter walking hand in hand toward the blanket, seen from behind" class="family family--morning" widths={[320, 500, 1000]} sizes="(max-width: 700px) 70vw, 500px" />
-  <Image src={coloring} alt="Illustration: a mom, dad and their daughter sitting on the blanket with crayons, seen from behind" class="family family--day" widths={[320, 520, 1040]} sizes="(max-width: 700px) 80vw, 520px" loading="eager" />
-  <Image src={sunset} alt="Illustration: a mom with her arm around her daughter, next to dad, watching the sunset, seen from behind" class="family family--golden" widths={[320, 470, 940]} sizes="(max-width: 700px) 75vw, 470px" />
+  <Image src={walking} alt="Illustration: a mom, dad and their daughter walking hand in hand toward the blanket, seen from behind" class="family family--morning" widths={[400, 700, 1200]} sizes="max(32vw, 57vh)" />
+  <Image src={coloring} alt="Illustration: a mom, dad and their daughter sitting on the blanket with crayons, seen from behind" class="family family--day" widths={[400, 700, 1200]} sizes="max(33vw, 59vh)" loading="eager" />
+  <Image src={sunset} alt="Illustration: a mom with her arm around her daughter, next to dad, watching the sunset, seen from behind" class="family family--golden" widths={[400, 700, 1200]} sizes="max(30vw, 54vh)" />
 
   <nav aria-label="Main" class="nav">
     <div class="nav__side"><a href="#books">Books</a><a href="#inside">Inside a page</a></div>
@@ -25,21 +26,30 @@ import sunset from '../assets/family/sunset.png';
   </nav>
 
   <div class="copy">
-    <h1>Small moments.<br />Big memories.</h1>
+    <div class="title">
+      <h1><span class="line">Small moments.</span><span class="line">Big memories.</span></h1>
+      <span class="sticker sticker--star"><Icon name="star" size={54} /></span>
+      <span class="sticker sticker--heart"><Icon name="heart" fill="var(--bubblegum)" size={48} /></span>
+      <span class="sticker sticker--flower"><Icon name="flower" fill="var(--lilac)" size={44} /></span>
+    </div>
     <p class="sub">Coloring books for ages 2–5, made to share with Mom &amp; Dad.</p>
     <div class="ctas">
       <a href="#books" class="cta">See the books</a>
-      <a href="#free" class="link">Get a free page →</a>
+      <a href="#free" class="link">Get a free page <span aria-hidden="true">→</span></a>
     </div>
   </div>
 
-  <p class="note hand" aria-hidden="true">
-    <span data-note="morning">here we go! ♡</span>
-    <span data-note="day">our Saturday spot ♡</span>
-    <span data-note="golden">best part of the day ♡</span>
-    <span data-note="night">asleep at home by now ♡</span>
-  </p>
-  <svg class="arrow" aria-hidden="true" width="90" height="60" viewBox="0 0 90 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8c20 2 52 8 70 40"></path><path d="M62 44l12 6 2-13"></path></svg>
+  <div class="note" aria-hidden="true">
+    <p class="hand">
+      <span data-note="morning">here we go! ♡</span>
+      <span data-note="day">our Saturday spot ♡</span>
+      <span data-note="golden">best part of the day ♡</span>
+      <span data-note="night">asleep at home by now ♡</span>
+    </p>
+    <svg class="arrow" width="90" height="60" viewBox="0 0 90 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path pathLength="1" d="M4 8c20 2 52 8 70 40"></path><path pathLength="1" d="M62 44l12 6 2-13"></path></svg>
+  </div>
+
+  <a href="#inside" class="scroll" aria-label="Scroll to see inside a page"><span></span></a>
 </header>
 
 <script is:inline>
@@ -52,72 +62,145 @@ import sunset from '../assets/family/sunset.png';
       return 'night';
     }
     var forced = new URLSearchParams(location.search).get('scene');
-    function update() { hero.dataset.scene = forced || sceneFor(new Date().getHours()); }
-    update();
-    if (!forced) setInterval(update, 60000);
+    function set(scene) {
+      if (hero.dataset.scene === scene && hero.classList.contains('ready')) return;
+      hero.dataset.scene = scene;
+      // reinicia las animaciones de entrada de la escena (familia, nota, sol)
+      hero.classList.remove('play'); void hero.offsetWidth; hero.classList.add('play');
+    }
+    set(forced || sceneFor(new Date().getHours()));
+    hero.classList.add('ready');
+    if (!forced) setInterval(function () { set(sceneFor(new Date().getHours())); }, 60000);
   })();
 </script>
 
 <style>
   .hero {
     --ink: var(--night); --bg: #ACF0F5; --btn: var(--night); --btn-ink: var(--cream);
-    position: relative; height: 880px; overflow: hidden; background: var(--bg); color: var(--ink);
+    /* tamaño de la escena: igual que el SVG (1600×900, anclado abajo) */
+    --fw: max(33.25vw, 59.1svh);
+    position: relative; height: 100svh; min-height: 640px; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column;
     transition: background 1.2s ease, color 1.2s ease;
   }
   .hero[data-scene='morning'] { --bg: #C8B5FF; }
   .hero[data-scene='golden'] { --bg: #FF9F80; }
   .hero[data-scene='night'] { --bg: #121D3D; --ink: var(--cream); --btn: var(--sunshine); --btn-ink: var(--night); }
 
+  /* ---------- escena ---------- */
   .hero :global(.scene) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+  .hero :global(.cloud) { animation: drift 38s ease-in-out infinite alternate; }
+  .hero :global(.cloud--2) { animation-duration: 52s; animation-delay: -12s; }
+  .hero :global(.cloud--3) { animation-duration: 30s; animation-delay: -6s; }
+  .hero :global(.moon) { transform-box: fill-box; transform-origin: center; animation: bob 6s ease-in-out infinite; }
+  .hero :global(.star) { animation: twinkle 3.2s ease-in-out infinite; }
+  .hero :global(.sun) { transform-box: fill-box; transform-origin: center; }
+  .hero.play[data-scene='golden'] :global(.sun) { animation: rise 2.4s cubic-bezier(.2,.8,.2,1) both, glow 5s 2.4s ease-in-out infinite; }
+
   .family { position: absolute; left: 50%; height: auto; opacity: 0; transition: opacity 1.2s ease; }
-  .family--morning { width: 500px; bottom: 2px; transform: translateX(-112%); }
-  .family--day { width: 520px; bottom: -6px; transform: translateX(-50%); }
-  .family--golden { width: 470px; bottom: 4px; transform: translateX(-50%); }
-  .note span { display: none; }
+  .family--morning { width: calc(var(--fw) * .96); bottom: 0; transform: translateX(-112%); }
+  .family--day { width: var(--fw); bottom: calc(var(--fw) * -.012); transform: translateX(-50%); }
+  .family--golden { width: calc(var(--fw) * .9); bottom: calc(var(--fw) * .006); transform: translateX(-50%); }
 
-  .hero[data-scene='morning'] :global(.scene--morning),
-  .hero[data-scene='day'] :global(.scene--day),
-  .hero[data-scene='golden'] :global(.scene--golden),
-  .hero[data-scene='night'] :global(.scene--night),
-  .hero[data-scene='morning'] .family--morning,
-  .hero[data-scene='day'] .family--day,
-  .hero[data-scene='golden'] .family--golden { opacity: 1; }
-  .hero[data-scene='morning'] [data-note='morning'],
-  .hero[data-scene='day'] [data-note='day'],
-  .hero[data-scene='golden'] [data-note='golden'],
-  .hero[data-scene='night'] [data-note='night'] { display: inline; }
+  .hero[data-scene='morning'] :global(.scene--morning), .hero[data-scene='morning'] .family--morning,
+  .hero[data-scene='day'] :global(.scene--day), .hero[data-scene='day'] .family--day,
+  .hero[data-scene='golden'] :global(.scene--golden), .hero[data-scene='golden'] .family--golden,
+  .hero[data-scene='night'] :global(.scene--night) { opacity: 1; }
 
-  .nav { position: relative; max-width: 1280px; margin: 0 auto; padding: 30px 48px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  /* la familia entra: caminando en la mañana, se acomoda el resto del día */
+  .hero.play[data-scene='morning'] .family--morning { animation: walk-in 2.6s cubic-bezier(.25,.8,.3,1) both, step .45s ease-in-out 6 alternate; }
+  .hero.play[data-scene='day'] .family--day,
+  .hero.play[data-scene='golden'] .family--golden { animation: settle 1.2s cubic-bezier(.2,.8,.2,1) both, breathe 5s 1.2s ease-in-out infinite; }
+
+  /* ---------- nav ---------- */
+  .nav { position: relative; z-index: 2; width: 100%; max-width: 1280px; margin: 0 auto; padding: 30px 48px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .nav__side { display: flex; gap: 32px; }
-  .nav a { color: var(--ink); text-decoration: none; }
-  .nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
-  .logo { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: 0; text-transform: none; }
+  .nav a { color: var(--ink); text-decoration: none; position: relative; }
+  .nav__side a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: currentColor; border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+  .nav__side a:hover::after { transform: scaleX(1); }
+  .logo { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: 0; text-transform: none; display: inline-block; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+  .logo:hover { transform: rotate(-6deg) scale(1.08); }
 
-  .copy { position: relative; max-width: 1280px; margin: 0 auto; padding: 120px 48px 0; text-align: center; }
-  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(52px, 6.4vw, 92px); line-height: .98; letter-spacing: -.01em; }
-  .sub { margin: 18px auto 0; font-size: 21px; line-height: 1.45; font-weight: 500; }
-  .ctas { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; }
-  .cta { background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 700; font-size: 18px; padding: 16px 28px; border-radius: 999px; transition: background 1.2s ease, color 1.2s ease; }
-  .cta:hover { color: var(--btn-ink); filter: brightness(1.15); }
-  .link { color: var(--ink); font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; text-underline-offset: 6px; }
+  /* ---------- copy ---------- */
+  .copy { position: relative; z-index: 2; width: 100%; max-width: 1280px; margin: 0 auto; padding: clamp(28px, 9svh, 130px) 48px 0; text-align: center; }
+  .title { position: relative; display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(44px, min(6.4vw, 10.5svh), 100px); line-height: .98; letter-spacing: -.01em; }
+  .line { display: block; animation: up .9s cubic-bezier(.2,.8,.2,1) both; }
+  .line + .line { animation-delay: .12s; }
+  .sub { margin: 18px auto 0; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; font-weight: 600; animation: up .9s .24s cubic-bezier(.2,.8,.2,1) both; }
+  .ctas { margin-top: clamp(20px, 3.4svh, 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; animation: up .9s .36s cubic-bezier(.2,.8,.2,1) both; }
+  .cta { background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 800; font-size: 18px; padding: 16px 30px; border-radius: 999px; border: 2px solid var(--night); box-shadow: 0 0 0 var(--night); transition: background 1.2s ease, color 1.2s ease, transform .18s ease, box-shadow .18s ease; }
+  .cta:hover { color: var(--btn-ink); transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--sunshine); }
+  .hero[data-scene='night'] .cta:hover { box-shadow: 5px 5px 0 var(--cream); }
+  .cta:active { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--sunshine); }
+  .link { color: var(--ink); font-weight: 800; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; text-underline-offset: 6px; }
+  .link span { display: inline-block; transition: transform .25s ease; }
   .link:hover { color: var(--ink); }
+  .link:hover span { transform: translateX(6px); }
 
-  .note { position: absolute; left: 50%; bottom: 360px; margin: 0 0 0 250px; font-size: 30px; transform: rotate(-4deg); }
-  .arrow { position: absolute; left: 50%; bottom: 296px; margin-left: 230px; transform: scaleX(-1) rotate(10deg); color: var(--ink); }
+  /* stickers del kit */
+  .sticker { position: absolute; display: block; animation: pop .7s cubic-bezier(.3,1.6,.5,1) both, float 6s ease-in-out infinite; cursor: default; }
+  .sticker :global(svg) { display: block; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+  .sticker:hover :global(svg) { transform: rotate(25deg) scale(1.2); }
+  .sticker--star { left: -64px; top: -18px; animation-delay: .6s, 1.3s; rotate: -12deg; }
+  .sticker--heart { right: -58px; top: 46%; animation-delay: .75s, 1.4s; rotate: 10deg; }
+  .sticker--flower { right: 6%; top: -40px; animation-delay: .9s, 1.5s; }
+
+  /* nota a mano */
+  .note { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--fw) * .62); margin-left: calc(var(--fw) * .45); width: 280px; }
+  .note p { margin: 0; font-size: clamp(24px, 2vw, 30px); transform: rotate(-4deg); opacity: 0; }
+  .note span { display: none; }
+  .hero[data-scene='morning'] [data-note='morning'], .hero[data-scene='day'] [data-note='day'],
+  .hero[data-scene='golden'] [data-note='golden'], .hero[data-scene='night'] [data-note='night'] { display: inline; }
+  .arrow { display: block; margin: 4px 0 0 -16px; transform: scaleX(-1) rotate(10deg); }
+  .arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .hero.play .note p { animation: fade 1s 1.2s ease both; }
+  .hero.play .arrow path { animation: draw .8s 1.6s ease forwards; }
+  .hero.play .arrow path + path { animation-delay: 2.3s; animation-duration: .3s; }
+
+  /* indicador de scroll */
+  .scroll { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: 26px; height: 40px; margin-left: -13px; border: 2px solid var(--ink); border-radius: 14px; opacity: .55; transition: opacity .2s; display: none; }
+  .scroll span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: var(--ink); border-radius: 2px; animation: wheel 1.8s ease-in-out infinite; }
+  .scroll:hover { opacity: 1; }
+
+  @keyframes up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+  @keyframes float { 50% { translate: 0 -8px; } }
+  @keyframes drift { from { transform: translateX(-36px); } to { transform: translateX(36px); } }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  @keyframes twinkle { 50% { opacity: .2; } }
+  @keyframes rise { from { transform: translateY(90px); } to { transform: none; } }
+  @keyframes glow { 50% { transform: scale(1.04); } }
+  @keyframes walk-in { from { translate: -45vw 0; } to { translate: 0 0; } }
+  @keyframes step { to { margin-bottom: 6px; } }
+  @keyframes settle { from { translate: 0 30px; } to { translate: 0 0; } }
+  @keyframes breathe { 50% { translate: 0 -3px; } }
+  @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 
   @media (max-width: 900px) {
     .nav__side:first-child { display: none; }
-    .note, .arrow { display: none; }
+    .note { display: none; }
+    .sticker--star { left: -30px; }
+    .sticker--heart { right: -24px; }
   }
   @media (max-width: 640px) {
-    .hero { height: 760px; }
+    .hero { min-height: 620px; }
     .nav { padding: 22px 20px 0; }
     .nav__side { gap: 18px; font-size: 12px; }
-    .copy { padding: 56px 20px 0; }
-    h1 { font-size: 44px; }
-    .sub { font-size: 18px; }
-    .family--morning { width: 300px; transform: translateX(-60%); }
-    .family--day { width: 340px; }
-    .family--golden { width: 320px; }
+    .copy { padding: clamp(28px, 6svh, 64px) 20px 0; }
+    h1 { font-size: clamp(40px, 11.5vw, 52px); }
+    .family--morning { transform: translateX(-80%); }
+    .sticker--star { left: -14px; top: -34px; }
+    .sticker--heart, .sticker--flower { display: none; }
+  }
+  @media (max-height: 760px) { .note { display: none; } }
+  @media (min-height: 820px) and (min-width: 900px) { .scroll { display: block; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero *, .hero :global(*) { animation: none !important; }
+    .note p { opacity: 1; }
+    .arrow path { stroke-dashoffset: 0; }
   }
 </style>

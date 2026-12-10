@@ -28,7 +28,7 @@ const year = new Date().getFullYear();
     </div>
   </div>
   <div class="wrap legal"><span>© {year} Juliú.</span><span>Sold and shipped by Amazon</span></div>
-  <p class="word" aria-hidden="true">Juliú</p>
+  <p class="word" aria-hidden="true">{[...'Juliú'].map((c) => <span>{c}</span>)}</p>
 </footer>
 
 <style>
@@ -41,6 +41,8 @@ const year = new Date().getFullYear();
   .cols a:hover { color: var(--sunshine); }
   .legal { margin-top: 56px; padding-top: 22px; border-top: 1px solid #34426A; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 14px; color: #C9D2EA; }
   .word { margin: 8px 0 -64px; text-align: center; font-family: var(--display); font-weight: 700; font-size: clamp(140px, 25vw, 360px); line-height: 1; color: var(--sunshine); }
+  .word span { display: inline-block; transition: transform .35s cubic-bezier(.3,1.8,.5,1), color .2s; }
+  .word span:hover { transform: translateY(-28px) rotate(-6deg); color: var(--bubblegum); }
   @media (max-width: 800px) { .cols { grid-template-columns: 1fr 1fr; } .cols > div:first-child { grid-column: 1 / -1; } }
   @media (max-width: 480px) { .cols { grid-template-columns: 1fr; padding-top: 64px; } .word { margin-bottom: -24px; } }
 </style>

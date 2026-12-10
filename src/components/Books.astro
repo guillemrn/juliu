@@ -5,19 +5,19 @@ import { books } from '../data/books';
 <section id="books" class="books">
   <div class="wrap inner">
     <div class="head">
-      <h2 class="h2">Pick your adventure.</h2>
+      <h2 class="h2" data-reveal>Pick your adventure.</h2>
       <span class="chip">Available on Amazon</span>
     </div>
     <div class="shelf">
-      {books.map((b) =>
+      {books.map((b, i) =>
         b.url
-          ? <a href={b.url} target="_blank" rel="noopener"><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></a>
-          : <div><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></div>
+          ? <a class="cover" data-reveal style={`--d:${i * 0.12}s`} href={b.url} target="_blank" rel="noopener"><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></a>
+          : <div class="cover" data-reveal style={`--d:${i * 0.12}s`}><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></div>
       )}
     </div>
     <div class="info">
-      {books.map((b) => (
-        <div>
+      {books.map((b, i) => (
+        <div data-reveal style={`--d:${0.1 + i * 0.12}s`}>
           <Image class="m-cover" src={b.cover} alt="" widths={[300, 600]} sizes="80vw" />
           <h3>{b.title}</h3>
           <p>{b.blurb}</p>
@@ -45,13 +45,19 @@ import { books } from '../data/books';
   .inner { padding-block: 104px 96px; }
   .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
   .shelf { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; align-items: end; border-bottom: 3px solid var(--night); padding: 0 24px; }
-  .shelf :global(img) { width: 100%; height: auto; aspect-ratio: 8.5 / 11; object-fit: cover; border-radius: 4px 10px 0 0; box-shadow: 0 16px 30px rgba(24,38,74,.22); }
+  .cover { display: block; transform-origin: bottom center; transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
+  .cover:hover { transform: translateY(-14px) rotate(-2deg); }
+  .cover:nth-child(2):hover { transform: translateY(-14px) rotate(1.5deg); }
+  .shelf :global(img) { width: 100%; height: auto; aspect-ratio: 8.5 / 11; object-fit: cover; border-radius: 4px 10px 0 0; box-shadow: 0 16px 30px rgba(24,38,74,.22); transition: box-shadow .45s; }
+  .cover:hover :global(img) { box-shadow: 0 30px 40px rgba(24,38,74,.28); }
   .info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; padding: 28px 24px 0; }
   h3 { font-family: var(--display); font-weight: 700; font-size: 24px; }
   .info p { margin: 8px 0 0; font-size: 17px; line-height: 1.55; }
   .buy { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 14px; }
   .buy b { font-size: 19px; }
   .soon { cursor: default; }
+  .notify { text-underline-offset: 4px; }
+  .notify:hover { text-decoration-thickness: 2px; }
   .info :global(.m-cover) { display: none; }
   .notify { font-weight: 700; font-size: 16px; }
   @media (max-width: 800px) {

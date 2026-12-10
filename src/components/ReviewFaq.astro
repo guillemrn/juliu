@@ -14,12 +14,12 @@ const ld = {
 ---
 <section class="faq">
   <p class="eyebrow">Let’s talk</p>
-  <h2>Parents ask us…</h2>
+  <h2 data-reveal>Parents ask us…</h2>
   <div class="chat">
-    {faqs.map((f) => (
+    {faqs.map((f, i) => (
       <>
-        <p class="q">{f.q}</p>
-        <div class="a"><span class="dot" aria-hidden="true">J</span><p>{f.a}</p></div>
+        <p class="q" data-reveal style={`--d:${i * 0.08}s`}>{f.q}</p>
+        <div class="a" data-reveal style={`--d:${0.25 + i * 0.08}s`}><span class="dot" aria-hidden="true">J</span><p>{f.a}</p></div>
       </>
     ))}
   </div>

@@ -1,8 +1,6 @@
 @import '@fontsource/dynapuff/600.css';
 @import '@fontsource/dynapuff/700.css';
-@import '@fontsource/dm-sans/400.css';
-@import '@fontsource/dm-sans/500.css';
-@import '@fontsource/dm-sans/700.css';
+@import '@fontsource-variable/nunito';
 @import '@fontsource/caveat/600.css';
 
 :root {
@@ -25,7 +23,7 @@
   --rule: #E6E0D4;
 
   --display: 'DynaPuff', system-ui, sans-serif;
-  --body: 'DM Sans', system-ui, sans-serif;
+  --body: 'Nunito Variable', 'Nunito', system-ui, sans-serif;
   --hand: 'Caveat', cursive;
   --line: 2px solid var(--night);
   --wrap: 1180px;
@@ -52,13 +50,19 @@ h1, h2, h3 { margin: 0; }
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .btn--pop { box-shadow: 4px 4px 0 var(--night); }
+.btn--pop:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--night); }
 .btn--pop:hover { color: var(--night); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--night); }
 .btn--sm { font-size: 17px; padding: 13px 22px; }
 .chip { display: inline-block; background: #fff; border: var(--line); border-radius: 999px; padding: 7px 16px; font-weight: 700; font-size: 15px; }
 .dot { flex: none; width: 40px; height: 40px; border-radius: 999px; background: var(--sunshine); border: var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; }
 
+/* aparecer al hacer scroll (solo con JS, ver Base.astro) */
+.js [data-reveal] { opacity: 0; translate: 0 28px; transition: opacity .8s cubic-bezier(.2,.8,.2,1), translate .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
+.js [data-reveal].is-in { opacity: 1; translate: 0 0; }
+
 @media (max-width: 640px) { .wrap { padding-inline: 20px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .js [data-reveal] { opacity: 1; translate: none; }
 }

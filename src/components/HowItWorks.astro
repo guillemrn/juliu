@@ -10,11 +10,11 @@ const marks = [28, 72, 86];
 ---
 <section id="inside" class="wrap inside">
   <div>
-    <h2 class="h2">Every page has three parts.</h2>
-    <p class="intro">This is activity 18 from <em>Adventures with Mom</em>. A picture to color, a question to talk about, and one small thing to do together.</p>
+    <h2 class="h2" data-reveal>Every page has three parts.</h2>
+    <p class="intro" data-reveal style="--d:.1s">This is activity 18 from <em>Adventures with Mom</em>. A picture to color, a question to talk about, and one small thing to do together.</p>
     <ol>
-      {steps.map((s) => (
-        <li>
+      {steps.map((s, i) => (
+        <li data-reveal style={`--d:${0.15 + i * 0.12}s`}>
           <span class="dot">{s.n}</span>
           <div>
             <h3>{s.title}</h3>
@@ -24,13 +24,13 @@ const marks = [28, 72, 86];
       ))}
     </ol>
   </div>
-  <figure>
+  <figure data-reveal style="--d:.2s">
     <div class="page">
       <Image src={page} alt="A real page from the book: Mom and daughter dancing, with a Let's Talk question and a Copy activity below" widths={[460, 920]} sizes="(max-width: 900px) 90vw, 460px" />
       {marks.map((top, i) => (
         <>
           <span class="tick" style={`top:${top}%`} aria-hidden="true"></span>
-          <span class="dot mark" style={`top:calc(${top}% - 19px)`} aria-hidden="true">{i + 1}</span>
+          <span class="dot mark" style={`top:calc(${top}% - 19px);--i:${i}`} aria-hidden="true">{i + 1}</span>
         </>
       ))}
     </div>
@@ -49,7 +49,12 @@ const marks = [28, 72, 86];
   .page { position: relative; background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(24,38,74,.12), 0 18px 40px rgba(24,38,74,.14); }
   .page :global(img) { width: 100%; height: auto; border-radius: 6px; }
   .tick { position: absolute; left: -28px; width: 28px; height: 2px; background: var(--night); }
-  .mark { position: absolute; left: -56px; }
+  .mark { position: absolute; left: -56px; scale: 0; transition: scale .5s cubic-bezier(.3,1.6,.5,1) calc(.6s + var(--i) * .15s); }
+  :global(.is-in) .mark { scale: 1; }
+  .page { transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
+  figure:hover .page { transform: rotate(-1.5deg) translateY(-4px); }
+  li .dot { transition: transform .35s cubic-bezier(.3,1.6,.5,1), background .2s; }
+  li:hover .dot { transform: rotate(-12deg) scale(1.12); background: var(--bubblegum); }
   figcaption { position: absolute; right: -18px; top: -38px; font-size: 30px; color: var(--blue); transform: rotate(4deg); }
   @media (max-width: 640px) {
     .inside { padding-block: 80px; }
