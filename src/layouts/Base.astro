@@ -3,11 +3,27 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import ogImage from '../assets/og.jpg';
 import { getImage } from 'astro:assets';
+import { books } from '../data/books';
 
 interface Props { title?: string; description?: string }
-const { title = `${site.name} · ${site.tagline.replace('.', '')}`, description = site.description } = Astro.props;
+const {
+  title = 'Juliú · Coloring Books for Toddlers to Share with Mom & Dad',
+  description = 'Coloring and activity books for ages 2–5. Color a page, talk about it, and do something small together. Adventures with Dad, Mom, and at the Park. On Amazon.',
+} = Astro.props;
 const og = await getImage({ src: ogImage, width: 1200, format: 'jpg' });
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', name: 'Juliú', url: Astro.site?.href, email: site.email, sameAs: [site.instagram, site.pinterest] },
+    { '@type': 'WebSite', name: 'Juliú', url: Astro.site?.href, inLanguage: 'en' },
+    ...books.filter((b) => b.url).map((b) => ({
+      '@type': 'Book', name: b.title, description: b.blurb, bookFormat: 'https://schema.org/Paperback',
+      audience: { '@type': 'PeopleAudience', suggestedMinAge: 2, suggestedMaxAge: 5 },
+      offers: { '@type': 'Offer', price: b.price.replace('$', ''), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: b.url },
+    })),
+  ],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -20,12 +36,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#FC644E" />
+    <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Juliú" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(og.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:alt" content="A family seen from behind, coloring a book together on a picnic blanket in a meadow" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
   <body>
     <slot />
