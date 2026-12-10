@@ -31,5 +31,6 @@ import Icon from './Icon.astro';
   .sign :global(svg) { animation: spin 14s linear infinite; }
   @keyframes spin { to { rotate: 360deg; } }
   .sign span { font-size: 34px; color: var(--blue); }
-  @media (max-width: 640px) { .inner { padding-block: 80px; gap: 48px; } }
+  @media (max-width: 820px) { .inner { gap: 48px; } .pic { width: 100%; max-width: 520px; justify-self: center; } .copy { max-width: 600px; } }
+  @media (max-width: 640px) { .inner { padding-block: 80px; } }
 </style>

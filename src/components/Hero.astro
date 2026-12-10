@@ -15,6 +15,15 @@ import sunset from '../assets/family/sunset.png';
 <header class="hero" id="top" data-scene="day">
   <Morning /><Day /><Golden /><Night />
 
+  <div class="fx" aria-hidden="true">
+    <svg class="bird bird--1" viewBox="0 0 40 16"><path d="M2 10 Q10 2 20 10 Q30 2 38 10" /></svg>
+    <svg class="bird bird--2" viewBox="0 0 40 16"><path d="M2 10 Q10 2 20 10 Q30 2 38 10" /></svg>
+    <svg class="bird bird--3" viewBox="0 0 40 16"><path d="M2 10 Q10 2 20 10 Q30 2 38 10" /></svg>
+    <span class="nightfx"><span class="shoot"></span>
+    {Array.from({ length: 14 }, (_, i) => <span class="fly" style={`--x:${(i * 37) % 100}%;--y:${55 + ((i * 23) % 35)}%;--d:${(i * 0.7) % 5}s;--t:${5 + (i % 4)}s`}></span>)}</span>
+    <span class="halo"></span>
+  </div>
+
   <Image src={walking} alt="Illustration: a mom, dad and their daughter walking hand in hand toward the blanket, seen from behind" class="family family--morning" widths={[400, 700, 1200]} sizes="max(32vw, 57vh)" />
   <Image src={coloring} alt="Illustration: a mom, dad and their daughter sitting on the blanket with crayons, seen from behind" class="family family--day" widths={[400, 700, 1200]} sizes="max(33vw, 59vh)" loading="eager" />
   <Image src={sunset} alt="Illustration: a mom with her arm around her daughter, next to dad, watching the sunset, seen from behind" class="family family--golden" widths={[400, 700, 1200]} sizes="max(30vw, 54vh)" />
@@ -90,11 +99,11 @@ import sunset from '../assets/family/sunset.png';
 
   /* ---------- escena ---------- */
   .hero :global(.scene) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
-  .hero :global(.cloud) { animation: drift 38s ease-in-out infinite alternate; }
-  .hero :global(.cloud--2) { animation-duration: 52s; animation-delay: -12s; }
-  .hero :global(.cloud--3) { animation-duration: 30s; animation-delay: -6s; }
+  .hero :global(.cloud) { animation: drift 22s ease-in-out infinite alternate; }
+  .hero :global(.cloud--2) { animation-duration: 30s; animation-delay: -12s; }
+  .hero :global(.cloud--3) { animation-duration: 18s; animation-delay: -6s; }
   .hero :global(.moon) { transform-box: fill-box; transform-origin: center; animation: bob 6s ease-in-out infinite; }
-  .hero :global(.star) { animation: twinkle 3.2s ease-in-out infinite; }
+  .hero :global(.star) { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
   .hero :global(.sun) { transform-box: fill-box; transform-origin: center; }
   .hero.play[data-scene='golden'] :global(.sun) { animation: rise 2.4s cubic-bezier(.2,.8,.2,1) both, glow 5s 2.4s ease-in-out infinite; }
 
@@ -140,7 +149,7 @@ import sunset from '../assets/family/sunset.png';
   .link:hover span { transform: translateX(6px); }
 
   /* stickers del kit */
-  .sticker { position: absolute; display: block; animation: pop .7s cubic-bezier(.3,1.6,.5,1) both, float 6s ease-in-out infinite; cursor: default; }
+  .sticker { position: absolute; display: block; animation: pop .7s cubic-bezier(.3,1.6,.5,1) both, float 4s ease-in-out infinite; cursor: default; }
   .sticker :global(svg) { display: block; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
   .sticker:hover :global(svg) { transform: rotate(25deg) scale(1.2); }
   .sticker--star { left: -64px; top: -18px; animation-delay: .6s, 1.3s; rotate: -12deg; }
@@ -164,20 +173,41 @@ import sunset from '../assets/family/sunset.png';
   .scroll span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: var(--ink); border-radius: 2px; animation: wheel 1.8s ease-in-out infinite; }
   .scroll:hover { opacity: 1; }
 
+
+  /* ---------- efectos ---------- */
+  .fx { position: absolute; inset: 0; pointer-events: none; }
+  .fx > * { opacity: 0; transition: opacity 1.2s ease; }
+  .bird { position: absolute; left: -60px; width: 46px; fill: none; stroke: var(--night); stroke-width: 2.4; stroke-linecap: round; animation: fly-across 22s linear infinite, flap .5s ease-in-out infinite alternate; }
+  .bird--1 { top: 22%; }
+  .bird--2 { top: 26%; width: 34px; animation-delay: -1.2s, -.2s; }
+  .bird--3 { top: 18%; width: 30px; animation-delay: -12s, -.35s; }
+  .hero[data-scene='morning'] .bird, .hero[data-scene='day'] .bird, .hero[data-scene='golden'] .bird { opacity: .8; }
+  .shoot { position: absolute; top: 12%; left: 70%; width: 140px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,248,237,0), #FFF8ED); transform: rotate(-24deg); animation: shoot 7s ease-in 2s infinite; }
+  .fly { position: absolute; left: var(--x); top: var(--y); width: 6px; height: 6px; border-radius: 50%; background: #FFE98A; box-shadow: 0 0 10px 4px rgba(255,212,71,.65); animation: firefly var(--t) ease-in-out var(--d) infinite alternate; }
+  .nightfx { position: absolute; inset: 0; }
+  .hero[data-scene='night'] .nightfx { opacity: 1; }
+  .halo { position: absolute; left: 50%; bottom: calc(var(--fw) * .14); width: calc(var(--fw) * .78); aspect-ratio: 1; margin-left: calc(var(--fw) * -.39); border-radius: 50%; background: radial-gradient(circle, rgba(255,226,120,.55) 30%, rgba(255,212,71,0) 68%); animation: halo 4s ease-in-out infinite; }
+  .hero[data-scene='golden'] .halo { opacity: 1; }
+  @keyframes fly-across { from { transform: translate(0, 0); } 50% { transform: translate(55vw, -30px); } to { transform: translate(calc(100vw + 120px), 10px); } }
+  @keyframes flap { to { scale: 1 .55; } }
+  @keyframes shoot { 0% { translate: 0 0; opacity: 0; } 4% { opacity: 1; } 14% { translate: -420px 190px; opacity: 0; } 100% { translate: -420px 190px; opacity: 0; } }
+  @keyframes firefly { 0% { transform: translate(0, 0); opacity: .2; } 50% { opacity: 1; } 100% { transform: translate(40px, -50px); opacity: .3; } }
+  @keyframes halo { 50% { transform: scale(1.12); opacity: .7; } }
+
   @keyframes up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
   @keyframes fade { to { opacity: 1; } }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
-  @keyframes float { 50% { translate: 0 -8px; } }
-  @keyframes drift { from { transform: translateX(-36px); } to { transform: translateX(36px); } }
-  @keyframes bob { 50% { transform: translateY(-6px); } }
-  @keyframes twinkle { 50% { opacity: .2; } }
+  @keyframes float { 50% { translate: 0 -16px; } }
+  @keyframes drift { from { transform: translateX(-110px); } to { transform: translateX(110px); } }
+  @keyframes bob { 50% { transform: translateY(-14px) rotate(-6deg); } }
+  @keyframes twinkle { 50% { opacity: .05; transform: scale(.4); } }
   @keyframes rise { from { transform: translateY(90px); } to { transform: none; } }
-  @keyframes glow { 50% { transform: scale(1.04); } }
+  @keyframes glow { 50% { transform: scale(1.09); } }
   @keyframes walk-in { from { translate: -45vw 0; } to { translate: 0 0; } }
   @keyframes step { to { margin-bottom: 6px; } }
   @keyframes settle { from { translate: 0 30px; } to { translate: 0 0; } }
-  @keyframes breathe { 50% { translate: 0 -3px; } }
+  @keyframes breathe { 50% { translate: 0 -5px; } }
   @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 
   @media (max-width: 900px) {
@@ -190,13 +220,21 @@ import sunset from '../assets/family/sunset.png';
     .hero { min-height: 620px; }
     .nav { padding: 22px 20px 0; }
     .nav__side { gap: 18px; font-size: 12px; }
-    .copy { padding: clamp(28px, 6svh, 64px) 20px 0; }
+    .copy { padding-inline: 20px; }
     h1 { font-size: clamp(40px, 11.5vw, 52px); }
     .family--morning { transform: translateX(-80%); }
     .sticker--star { left: -14px; top: -34px; }
-    .sticker--heart, .sticker--flower { display: none; }
+    .sticker { display: none; }
+    .ctas { flex-direction: column; gap: 18px; }
   }
   @media (max-height: 760px) { .note { display: none; } }
+  /* pantallas verticales (celular, tablet): el texto se centra en el cielo, arriba de la familia */
+  @media (max-aspect-ratio: 1/1) {
+    .copy { margin-block: auto; padding-top: 0; padding-bottom: calc(var(--fw) * .5); }
+    .bird { display: none; }
+    .note { display: none; }
+    .sticker--star { left: -36px; top: -34px; }
+  }
   @media (min-height: 820px) and (min-width: 900px) { .scroll { display: block; } }
   @media (prefers-reduced-motion: reduce) {
     .hero *, .hero :global(*) { animation: none !important; }
