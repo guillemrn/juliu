@@ -30,6 +30,7 @@ import { site } from '../data/site';
   // Mientras no haya proveedor configurado (site.formAction), no se pierde el correo: avisa amablemente.
   const form = document.querySelector<HTMLFormElement>('#free form');
   form?.addEventListener('submit', (e) => {
+    (window as any).umami?.track('free-page-signup', { ready: form.dataset.ready });
     if (form.dataset.ready === 'yes') return;
     e.preventDefault();
     const note = form.querySelector('.note');

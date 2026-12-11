@@ -11,7 +11,7 @@ import { books } from '../data/books';
     <div class="shelf">
       {books.map((b, i) =>
         b.url
-          ? <a class="cover" data-reveal style={`--d:${i * 0.12}s`} href={b.url} target="_blank" rel="noopener"><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></a>
+          ? <a class="cover" data-reveal style={`--d:${i * 0.12}s`} href={b.url} data-umami-event="amazon-click" data-umami-event-book={b.title} data-umami-event-place="cover" target="_blank" rel="noopener"><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></a>
           : <div class="cover" data-reveal style={`--d:${i * 0.12}s`}><Image src={b.cover} alt={`${b.title} cover`} widths={[300, 600]} sizes="(max-width: 700px) 80vw, 330px" /></div>
       )}
     </div>
@@ -24,13 +24,13 @@ import { books } from '../data/books';
           <div class="buy">
             {b.url ? (
               <>
-                <a class="btn btn--sm btn--pop" style={`background:${b.accent}`} href={b.url} target="_blank" rel="noopener">Buy on Amazon</a>
+                <a class="btn btn--sm btn--pop" style={`background:${b.accent}`} href={b.url} target="_blank" rel="noopener" data-umami-event="amazon-click" data-umami-event-book={b.title} data-umami-event-place="button">Buy on Amazon</a>
                 <b>{b.price}</b>
               </>
             ) : (
               <>
                 <span class="btn btn--sm soon" style={`background:${b.accent}`}>Coming soon</span>
-                <a href="#free" class="notify">Tell me when it’s out</a>
+                <a href="#free" class="notify" data-umami-event="notify-park">Tell me when it’s out</a>
               </>
             )}
           </div>

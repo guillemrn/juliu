@@ -11,6 +11,9 @@ export const site = {
   // Formulario de la página gratis. Pega aquí la URL de tu proveedor
   // (Kit/ConvertKit, Mailchimp, Formspree…). Si está vacío, el formulario no envía.
   formAction: '',
+  // Analytics (Umami Cloud, gratis). Pega aquí tu Website ID de cloud.umami.is → Settings → Websites.
+  // Mientras esté vacío no se carga nada.
+  umamiId: 'eee3eb6e-adf4-476f-83b8-f954ecb919a3',
   review: {
     stars: 4,
     short: 'The ideal gift for my daughter this Christmas!',

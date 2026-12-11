@@ -48,6 +48,7 @@ const ld = {
     <meta property="og:image:alt" content="A family seen from behind, coloring a book together on a picnic blanket in a meadow" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    {site.umamiId && <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={site.umamiId} data-domains="juliu.guillermoml.com"></script>}
   </head>
   <body>
     <slot />
