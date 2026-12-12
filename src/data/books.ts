@@ -22,7 +22,7 @@ export const books = [
   {
     title: 'Adventures at the Park',
     blurb: 'Ducks, a nest in a tree, and one big splash. A real family day outdoors.',
-    url: '', // TODO: pega el link de Amazon cuando esté publicado
+    url: 'https://a.co/d/0iqI1Fs8',
     price: '$9.99',
     cover: park,
     accent: 'var(--lime)',
