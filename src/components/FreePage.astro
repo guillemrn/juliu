@@ -2,39 +2,55 @@
 import { Image } from 'astro:assets';
 import freePage from '../assets/pages/p-free.jpg';
 import { site } from '../data/site';
+const action = site.kitFormId ? `https://app.kit.com/forms/${site.kitFormId}/subscriptions` : undefined;
 ---
 <section id="free" class="free">
   <div class="wrap pad">
     <div class="box" data-reveal>
       <div class="copy">
-        <h2>Try a page tonight.</h2>
-        <p>We’ll email you a page from the books. Print it, grab the crayons, and see how your little one likes it.</p>
-        <form method="post" action={site.formAction || undefined} data-ready={site.formAction ? 'yes' : 'no'}>
+        <h2>Three free pages to try tonight.</h2>
+        <p>One page from each book, straight to your inbox. Print them, grab the crayons, and see how your little one likes it.</p>
+        <form method="post" action={action} data-ready={action ? 'yes' : 'no'}>
           <label for="email">Your email</label>
           <div class="row">
-            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
-            <button type="submit">Send me the page</button>
+            <input id="email" name="email_address" type="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Send me the pages</button>
           </div>
-          <p class="note" aria-live="polite">Just the page and news about new books. Unsubscribe anytime.</p>
+          <p class="note" aria-live="polite">Free. Just the pages and news about new books. Unsubscribe anytime.</p>
         </form>
       </div>
       <div class="paper">
-        <Image src={freePage} alt="The free coloring page: a dance break" widths={[270, 540]} sizes="270px" />
-        <p class="hand">free printable ♡</p>
+        <Image src={freePage} alt="One of the free coloring pages: a dance break" widths={[270, 540]} sizes="270px" />
+        <p class="hand">3 free pages ♡</p>
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  // Mientras no haya proveedor configurado (site.formAction), no se pierde el correo: avisa amablemente.
+  // Envía a Kit sin salir de la página. Si algo falla, hace el envío normal (Kit muestra su propia página de gracias).
   const form = document.querySelector<HTMLFormElement>('#free form');
-  form?.addEventListener('submit', (e) => {
-    (window as any).umami?.track('free-page-signup', { ready: form.dataset.ready });
-    if (form.dataset.ready === 'yes') return;
+  const note = form?.querySelector<HTMLElement>('.note');
+  const button = form?.querySelector<HTMLButtonElement>('button');
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const note = form.querySelector('.note');
-    if (note) note.textContent = 'Almost ready! The free page is coming very soon. 💛';
+    const umami = (window as any).umami;
+    if (form.dataset.ready !== 'yes') {
+      umami?.track('free-page-signup', { ready: 'no' });
+      if (note) note.textContent = 'Almost ready! The free pages are coming very soon. 💛';
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'Sending…'; }
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      umami?.track('free-page-signup', { ready: 'yes' });
+      form.classList.add('done');
+      if (note) note.innerHTML = '<b>Almost there!</b> Check your inbox and tap the button in our email to get your pages. 💌 (Peek in Promotions too.)';
+      if (button) button.textContent = 'Sent ✓';
+    } catch {
+      form.submit();
+    }
   });
 </script>
 
@@ -55,6 +71,8 @@ import { site } from '../data/site';
   input { transition: box-shadow .2s; }
   input:focus { outline: none; box-shadow: 4px 4px 0 var(--night); }
   .note { margin: 0; font-size: 14px; }
+  button:disabled { cursor: default; }
+  .done input { opacity: .6; }
   .paper { position: absolute; right: 56px; top: -48px; width: 270px; background: #fff; border: var(--line); border-radius: 6px; padding: 10px; transform: rotate(6deg); box-shadow: 0 18px 30px rgba(24,38,74,.18); animation: sway 6s ease-in-out infinite; transition: scale .35s cubic-bezier(.3,1.6,.5,1); }
   .paper:hover { scale: 1.05; }
   @keyframes sway { 50% { transform: rotate(3deg) translateY(-6px); } }

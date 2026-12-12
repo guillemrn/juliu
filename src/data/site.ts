@@ -8,9 +8,11 @@ export const site = {
   instagram: 'https://www.instagram.com/juliubooks',
   pinterest: 'https://www.pinterest.com/juliubooks/',
   spanishUrl: '#', // TODO: link de Amazon de Aventuras con Papá
-  // Formulario de la página gratis. Pega aquí la URL de tu proveedor
-  // (Kit/ConvertKit, Mailchimp, Formspree…). Si está vacío, el formulario no envía.
-  formAction: '',
+  // Formulario de las páginas gratis (Kit). Pega aquí el número de tu formulario:
+  // Kit → Grow → Landing Pages & Forms → tu formulario → Publish → Embed / HTML.
+  // Es el número que aparece en app.kit.com/forms/1234567/subscriptions.
+  // Mientras esté vacío, el formulario no envía (muestra un aviso amable).
+  kitFormId: '',
   // Analytics (Umami Cloud, gratis). Pega aquí tu Website ID de cloud.umami.is → Settings → Websites.
   // Mientras esté vacío no se carga nada.
   umamiId: 'eee3eb6e-adf4-476f-83b8-f954ecb919a3',
